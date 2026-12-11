@@ -489,10 +489,39 @@ body.light .gym-preferences-card #themeBtn{background:#e2f4fc;color:#18465f}
 #exerciseList .exercise-info-inline{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;margin-left:8px;width:22px;height:22px;border:1px solid #56b6df;border-radius:50%;background:#14364a;color:#a1ecff;font:bold italic 14px Georgia,serif;box-shadow:0 0 6px #23c0ff55;cursor:pointer;position:relative;z-index:9}
 #exerciseList .exercise-info-inline:focus-visible{outline:2px solid #8ee8ff;outline-offset:2px}
 #exerciseList .gym-mode-select{appearance:none;-webkit-appearance:none;max-width:210px;min-height:42px;padding:9px 36px 9px 13px;border:1px solid #3985ad;border-radius:12px;background-color:#142b3e;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2378d9ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;color:#e7f7ff;font:inherit;font-size:15px;font-weight:650;box-shadow:inset 0 1px 0 #ffffff0a,0 0 9px #218cc11c}
-#exerciseList .gym-seat{margin:0 0 12px}
-#exerciseList .gym-seat summary{width:fit-content;max-width:100%;padding:7px 0;color:var(--text);cursor:pointer;overflow-wrap:anywhere}
-#exerciseList .gym-seat .field{max-width:270px;margin:4px 0 0}
-#exerciseList .gym-seat input{font-size:16px}
+#exerciseList .gym-seat{margin:0 0 10px}
+#exerciseList .gym-seat>summary{
+ display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) 9px;
+ align-items:center;gap:10px;min-height:44px;padding:5px 13px 5px 11px;
+ border:1px solid var(--stroke);border-radius:11px;background:var(--panel2);
+ color:var(--text);font-size:14px;font-weight:650;list-style:none;cursor:pointer
+}
+#exerciseList .gym-seat>summary::-webkit-details-marker{display:none}
+#exerciseList .gym-seat>summary::after{
+ content:"";justify-self:center;width:7px;height:7px;
+ border:solid currentColor;border-width:0 2px 2px 0;color:var(--muted);
+ transform:translateY(-2px) rotate(45deg)
+}
+#exerciseList .gym-seat[open]>summary{
+ border-color:#3985ad;box-shadow:0 0 9px #218cc126
+}
+#exerciseList .gym-seat[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+#exerciseList .gym-seat>summary:focus-visible{outline:2px solid #3985ad;outline-offset:2px}
+#exerciseList .gym-seat-value{
+ min-width:27px;padding:3px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+ border:1px solid #3985ad;border-radius:8px;background:#15364b;
+ color:#a5eaff;text-align:center;font-size:13px;font-weight:750
+}
+body.light #exerciseList .gym-seat-value{background:#e2f4ff;color:#185575}
+#exerciseList .gym-seat-value[data-empty]{
+ border-color:transparent;background:transparent;color:var(--muted);font-weight:600
+}
+#exerciseList .gym-seat input{
+ width:100%;min-height:42px;margin:6px 0 0;padding:7px 10px;
+ border:1px solid var(--stroke);border-radius:10px;background:var(--panel);
+ color:var(--text);font:inherit;font-size:16px
+}
+#exerciseList .gym-seat input:focus-visible{outline:2px solid #3985ad;outline-offset:1px}
 #exerciseList .gym-mode-select option{background:#142b3e;color:#e7f7ff}
 </style><style id="gym-progress-viewport-fit-v2">
 /* Mobile: prioritise chart visibility; changes scoped to progress page. */
@@ -868,11 +897,12 @@ function seatPositionLabel(position){
 function renderSeatPosition(ex){
  const position=exerciseSeatPosition(ex);
  return `<details class="gym-seat">
- <summary>${esc(seatPositionLabel(position))}</summary>
- <div class="field">
-  <label for="seat-${esc(ex.id)}">Posizione seduta</label>
-  <input id="seat-${esc(ex.id)}" type="text" maxlength="40" placeholder="Es. 4" value="${esc(position)}" data-exercise-seat="${esc(ex.id)}">
- </div>
+ <summary>
+  <span>Posizione seduta</span>
+  <span class="gym-seat-value"${position?'':' data-empty'}>${esc(position||'Imposta')}</span>
+ </summary>
+ <input type="text" aria-label="Posizione seduta (facoltativa)" maxlength="40"
+  placeholder="Es. 4" value="${esc(position)}" data-exercise-seat="${esc(ex.id)}">
 </details>`;
 }
 function renderSavedSeatPosition(session,exerciseId){
@@ -898,7 +928,9 @@ $('exerciseList').addEventListener('change',e=>{const el=e.target;
    delete state.exerciseSeats[key];
   }
   el.value=position;
-  el.closest('details').querySelector('summary').textContent=seatPositionLabel(position);
+  const badge=el.closest('details').querySelector('.gym-seat-value');
+  badge.textContent=position||'Imposta';
+  badge.toggleAttribute('data-empty',!position);
   persist();
   return;
  }
